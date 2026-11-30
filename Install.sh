@@ -27,14 +27,12 @@ instalar_kdeconnect() {
 # 2) Zsh y herramientas
 # ---------------------------------------------------------------------------
 instalar_zsh() {
-  local DOTFILES="$HOME/.dotfiles"
+  # Carpeta donde está este script (el repo clonado)
+  local DOTFILES
+  DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   local BACKUP_DIR
   BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
-  if [[ ! -d "$DOTFILES" ]]; then
-    echo "No existe $DOTFILES"
-    exit 1
-  fi
   cd "$DOTFILES"
 
   # Mueve a backup lo que ya exista en destino
