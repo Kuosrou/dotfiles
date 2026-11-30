@@ -30,29 +30,15 @@ Para instalarlo, sigue las instrucciones del [repositorio oficial](https://githu
 - **Sugerencias y resaltado**: [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [fast-syntax-highlighting](https://github.com/zdharma-continuum/fast-syntax-highlighting) y [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search).
 - **Herramientas**: [fzf](https://github.com/junegunn/fzf), [eza](https://github.com/eza-community/eza), [bat](https://github.com/sharkdp/bat), [zoxide](https://github.com/ajeetdsouza/zoxide), [yazi](https://github.com/sxyazi/yazi), [starship](https://starship.rs) y [fastfetch](https://github.com/fastfetch-cli/fastfetch).
 
-### Requisitos
-
-```bash
-sudo pacman -S --needed zsh git neovim fzf fd bat eza zoxide starship yazi fastfetch wl-clipboard mpv
-```
-
-Además, una **Nerd Font**, por ejemplo:
-
-```bash
-sudo pacman -S --needed ttf-jetbrains-mono-nerd
-```
-
 ### Instalación
+ 
+```bash
+git clone https://github.com/Kuosrou/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
+chmod +x Install.sh
+./Install.sh
+```
 
-1. **Instala los requisitos**
-
-2. **Copia los archivos de zsh**. Si ya tienes alguna, haz antes un backup
-
-   ```bash
-   git clone https://github.com/Kuosrou/dotfiles.git
-   cd dotfiles
-   cp .zshenv .zshrc ~/
-   ```
 
 3. **Copia la configuración de las herramientas**. Si ya tienes alguna, haz antes un backup
 
