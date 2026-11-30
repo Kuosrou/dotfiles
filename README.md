@@ -33,7 +33,7 @@ Para instalarlo, sigue las instrucciones del [repositorio oficial](https://githu
 ### Instalación
  
 ```bash
-git clone https://github.com/Kuosrou/dotfiles.git ~/.dotfiles
+git clone https://github.com/Kuosrou/dotfiles.git
 cd ~/.dotfiles
 chmod +x Install.sh
 ./Install.sh
