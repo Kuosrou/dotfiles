@@ -1,4 +1,11 @@
 {
+  "appearance": {
+    "transparency": {
+      "enabled": true,
+      "base": 0.85,
+      "layers": 0.4
+    }
+  },
   "general": {
     "apps": {
       "explorer": [
@@ -23,6 +30,11 @@
       ]
     }
   },
+  "border": {
+    "thickness": 0,
+    "rounding": 25,
+    "smoothing": 20
+  },
   "paths": {
     "wallpaperDir": "~/Pictures/Wallpapers",
     "lyricsDir": "~/Music/lyrics/",
@@ -30,5 +42,5 @@
     "mediaGif": "root:/assets/bongocat.gif",
     "noNotifsPic": "root:/assets/dino.png",
     "lockNoNotifsPic": "root:/assets/dino.png"
-  }
+  } 
 }
