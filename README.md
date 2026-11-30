@@ -39,19 +39,6 @@ chmod +x Install.sh
 ./Install.sh
 ```
 
-
-3. **Copia la configuración de las herramientas**. Si ya tienes alguna, haz antes un backup
-
-   ```bash
-   cp -r .config/starship.toml .config/fastfetch .config/yazi ~/.config/
-   ```
-
-4. **Cambia tu shell a zsh**:
-
-   ```bash
-   chsh -s $(which zsh)
-   ```
-
 ### Atajos de teclado
 
 |  | Atajo | Acción |
