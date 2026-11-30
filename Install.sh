@@ -13,6 +13,7 @@ instalar_kdeconnect() {
   if command -v ufw >/dev/null 2>&1; then
     sudo ufw allow 1714:1764/tcp
     sudo ufw allow 1714:1764/udp
+    sudo ufw reload
   else
     echo "ufw no está instalado, se omite."
   fi
