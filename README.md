@@ -3,6 +3,17 @@
 Mi configuración de **Arch Linux**.
 
 ---
+ 
+## Instalación
+ 
+```bash
+git clone https://github.com/Kuosrou/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
+chmod +x Install.sh
+./Install.sh
+```
+ 
+---
 
 ## Shell de escritorio
 
@@ -29,15 +40,6 @@ Para instalarlo, sigue las instrucciones del [repositorio oficial](https://githu
 - **Modo vi** con [zsh-vi-mode](https://github.com/jeffreytse/zsh-vi-mode).
 - **Sugerencias y resaltado**: [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [fast-syntax-highlighting](https://github.com/zdharma-continuum/fast-syntax-highlighting) y [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search).
 - **Herramientas**: [fzf](https://github.com/junegunn/fzf), [eza](https://github.com/eza-community/eza), [bat](https://github.com/sharkdp/bat), [zoxide](https://github.com/ajeetdsouza/zoxide), [yazi](https://github.com/sxyazi/yazi), [starship](https://starship.rs) y [fastfetch](https://github.com/fastfetch-cli/fastfetch).
-
-### Instalación
- 
-```bash
-git clone https://github.com/Kuosrou/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
-chmod +x Install.sh
-./Install.sh
-```
 
 ### Atajos de teclado
 
