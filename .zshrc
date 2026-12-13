@@ -185,6 +185,7 @@ alias cat='bat'
 # Necesita: fd, bat, eza y wl-clipboard (para Ctrl+Y y la función f)
 #   Ctrl+/  muestra u oculta el preview
 #   Ctrl+Y  copia al portapapeles lo marcado (o el elemento actual) y cierra fzf
+#           (con varias rutas, todas menos la última acaban en espacio + barra invertida)
 export FZF_DEFAULT_OPTS='
   --height=50%
   --layout=reverse
@@ -197,7 +198,7 @@ export FZF_DEFAULT_OPTS='
   --color=info:#06BCE4,border:#06BCE4,prompt:#2CF9ED,pointer:#2CF9ED
   --color=marker:#2CF9ED,spinner:#2CF9ED,header:#2CF9ED
   --bind="ctrl-/:toggle-preview"
-  --bind="ctrl-y:execute-silent(if realpath -esz -- {+} >/dev/null 2>&1; then realpath -esz -- {+} | xargs -0 ls -dpU --; else cat {+f}; fi | wl-copy -n)+abort"
+  --bind="ctrl-y:execute-silent(if realpath -esz -- {+} >/dev/null 2>&1; then realpath -esz -- {+} | xargs -0 ls -dpU -- | sed '\''$!s/$/ \\\\/'\''; else cat {+f}; fi | wl-copy -n)+abort"
 '
 
 # fd como motor de búsqueda
@@ -296,6 +297,148 @@ eval "$(zoxide init zsh)"
 alias ff='fastfetch'
 
 fastfetch
+
+# =========================================================
+# FUNCIONES PERSONALES
+# =========================================================
+
+# ---------- Actualizar el sistema ----------
+
+update() {
+  sudo pacman -Syu
+  if command -v paru >/dev/null; then
+    paru -Sua
+  elif command -v yay >/dev/null; then
+    yay -Sua
+  fi
+  command -v flatpak >/dev/null && flatpak update
+}
+
+# Descomprimir cualquier formato
+extraer() {
+  case "$1" in
+    *.tar.gz|*.tgz)   tar -xzvf "$1" ;;
+    *.tar.xz)         tar -xJvf "$1" ;;
+    *.tar.zst)        tar --zstd -xvf "$1" ;;
+    *.tar.bz2)        tar -xjvf "$1" ;;
+    *.tar)            tar -xvf "$1" ;;
+    *.zip)            unzip "$1" ;;
+    *.7z)             7z x "$1" ;;
+    *.rar)            unrar x "$1" ;;
+    *) echo "Formato no soportado: $1"; return 1 ;;
+  esac
+}
+
+# Comprimir
+comprimir() {
+  local format="$1"
+  if [[ -z "$format" ]]; then
+    echo "Uso: comprimir {tgz|txz|tzst|zip|7z} [-n nombre_salida] objetivo1 [objetivo2 ...]"
+    return 1
+  fi
+  shift
+
+  local out_name=""
+  if [[ "$1" == "-n" ]]; then
+    out_name="$2"
+    if [[ -z "$out_name" ]]; then
+      echo "Error: falta el nombre tras -n"
+      return 1
+    fi
+    shift 2
+  fi
+
+  if [[ "$#" -eq 0 ]]; then
+    echo "Error: indica al menos una carpeta o archivo"
+    return 1
+  fi
+
+  [[ -z "$out_name" ]] && out_name="${1%/}"
+
+  out_name="${out_name%.tar.gz}"
+  out_name="${out_name%.tgz}"
+  out_name="${out_name%.tar.xz}"
+  out_name="${out_name%.txz}"
+  out_name="${out_name%.tar.zst}"
+  out_name="${out_name%.tzst}"
+  out_name="${out_name%.zip}"
+  out_name="${out_name%.7z}"
+
+  # Rutas absolutas: dentro del archivo se guarda solo el nombre (sin /home/usuario/...)
+  local out_abs="${out_name:A}" t d n
+  local -a targs=()
+  for t in "$@"; do
+    if [[ "$t" == /* ]]; then
+      targs+=(-C "${t:h}" "${t:t}")
+    else
+      targs+=(-C "$PWD" "$t")
+    fi
+  done
+
+  case "$format" in
+    tgz)  tar -czvf "${out_abs}.tar.gz" "${targs[@]}" ;;
+    txz)  tar -cJvf "${out_abs}.tar.xz" "${targs[@]}" ;;
+    tzst) tar --zstd -cvf "${out_abs}.tar.zst" "${targs[@]}" ;;
+    zip|7z)
+      for t in "$@"; do
+        d="$PWD" n="$t"
+        [[ "$t" == /* ]] && { d="${t:h}"; n="${t:t}"; }
+        (
+          cd "$d" || exit 1
+          if [[ "$format" == zip ]]; then zip -r "${out_abs}.zip" "$n"
+          else 7z a "${out_abs}.7z" "$n"
+          fi
+        ) || return 1
+      done
+      ;;
+    *)
+      echo "Uso: comprimir {tgz|txz|tzst|zip|7z} [-n nombre_salida] objetivo1 [objetivo2 ...]"
+      return 1
+      ;;
+  esac
+}
+
+# Extraer varios archivos a la vez: extraer-all a.tar.gz b.zip c.7z
+extraer-all() {
+  if [[ "$#" -eq 0 ]]; then
+    echo "Uso: extraer-all archivo1 [archivo2 ...]"
+    return 1
+  fi
+
+  local f fallos=0
+  for f in "$@"; do
+    echo "==> $f"
+    extraer "$f" || { echo "Falló: $f"; fallos=$((fallos + 1)); }
+  done
+
+  (( fallos == 0 )) || { echo "$fallos archivo(s) con error"; return 1; }
+}
+
+# comprimir-all tgz carpeta1/ archivo1 carpeta2/  ->  carpeta1.tar.gz archivo1.tar.gz carpeta2.tar.gz
+comprimir-all() {
+  local format="$1"
+  case "$format" in
+    tgz|txz|tzst|zip|7z) ;;
+    *)
+      echo "Uso: comprimir-all {tgz|txz|tzst|zip|7z} objetivo1 [objetivo2 ...]"
+      return 1
+      ;;
+  esac
+  shift
+
+  if [[ "$#" -eq 0 ]]; then
+    echo "Error: indica al menos una carpeta o archivo"
+    return 1
+  fi
+
+  local t fallos=0
+  for t in "$@"; do
+    echo "==> $t"
+    comprimir "$format" "$t" || { echo "Falló: $t"; fallos=$((fallos + 1)); }
+  done
+
+  (( fallos == 0 )) || { echo "$fallos objetivo(s) con error"; return 1; }
+}
 
 # =========================================================
 # ALIAS PERSONALES
